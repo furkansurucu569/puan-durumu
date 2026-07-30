@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jet72 - Puan Durumu ve Rekorlar</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Teko:wght@400;600&display=swap');
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            text-align: center; 
+            background: linear-gradient(135deg, #1e272e, #2f3640); 
+            color: white; 
+            margin: 0; 
+            padding: 20px;
+        }
+        .header-title {
+            font-family: 'Teko', sans-serif;
+            font-size: 48px;
+            color: #4cd137;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(76, 209, 55, 0.6);
+        }
+        .container { 
+            margin: 0 auto; 
+            width: 100%; 
+            max-width: 500px; 
+            background: rgba(47, 54, 64, 0.9); 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0px 8px 25px rgba(0,0,0,0.6);
+        }
+        
+        /* Şampiyonluk ve Rekor Alanı */
+        #champion-box { 
+            background: linear-gradient(90deg, #e1b12c, #fbc531); 
+            color: #1e272e;
+            padding: 15px; 
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 -5px 15px rgba(251, 197, 49, 0.2);
+        }
+        #champName { font-family: 'Teko', sans-serif; font-size: 38px; display: block; margin-top: 5px; font-weight: bold;}
+        #streakInfo { font-size: 16px; font-weight: bold; color: #d35400; margin-top: 5px; }
+
+        #record-box {
+            background: #2f3640;
+            color: #dcdde1;
+            padding: 12px;
+            border-radius: 0 0 10px 10px;
+            margin-bottom: 25px;
+            font-size: 15px;
+            border-top: 2px dashed #718093;
+        }
+        #recordText { color: #fbc531; font-weight: bold; font-size: 18px; }
+
+        /* Puan Tablosu */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            background: #353b48;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #718093;
+        }
+        th { background: #2f3640; color: #4cd137; font-weight: bold; }
+        td:nth-child(2) { text-align: left; font-weight: bold; } 
+        .rank-1 { background: rgba(251, 197, 49, 0.2); color: #fbc531; font-weight: bold; }
+        .rank-2 { background: rgba(192, 192, 192, 0.2); }
+        .rank-3 { background: rgba(205, 127, 50, 0.2); }
+
+        .empty-message { padding: 20px; color: #7f8fa6; font-style: italic; }
+
+        /* Kontrol Alanları */
+        .section-title { color: #dcdde1; font-size: 18px; margin-bottom: 10px; text-align: left; border-bottom: 2px solid #4cd137; padding-bottom: 5px;}
+        .control-group { margin-bottom: 25px; text-align: left; }
+        
+        input, select { 
+            padding: 12px; 
+            width: 100%; 
+            border-radius: 8px; 
+            border: 1px solid #718093; 
+            background: #1e272e;
+            color: white;
+            font-size: 16px;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+        }
+        
+        .btn {
+            padding: 12px 15px; 
+            background: #4cd137; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer; 
+            transition: 0.2s;
+            width: 100%;
+        }
+        .btn:hover { background: #44bd32; }
+        .btn-add { background: #0097e6; }
+        .btn-add:hover { background: #00a8ff; }
+
+        .match-buttons { display: flex; gap: 10px; }
+        .match-buttons button { flex: 1; padding: 10px; font-size: 14px;}
+        .btn-win { background: #4cd137; }
+        .btn-draw { background: #fbc531; color: #2f3640; }
+        
+    </style>
+</head>
+<body>
+
+    <div class="header-title">Jet72</div>
+
+    <div class="container">
+        
+        <!-- Şampiyonluk ve Rekor Alanı -->
+        <div id="champion-box">
+            🏆 GÜNCEL ŞAMPİYON 🏆
+            <span id="champName">Boşta</span>
+            <div id="streakInfo"></div>
+        </div>
+        <div id="record-box">
+            🏅 Kemer Koruma Rekoru: <span id="recordText">Henüz Rekor Yok</span>
+        </div>
+
+        <!-- Yeni Oyuncu Ekleme -->
+        <div class="control-group">
+            <div class="section-title">Yeni Oyuncu Ekle</div>
+            <input type="text" id="newPlayerName" placeholder="Oyuncu adı yazın (Örn: Gerrard)">
+            <button class="btn btn-add" onclick="addPlayer()">Lig Tablosuna Ekle</button>
+        </div>
+
+        <!-- Puan Durumu Tablosu -->
+        <div class="section-title">Puan Durumu</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sıra</th>
+                    <th>Oyuncu</th>
+                    <th>O</th>
+                    <th>G</th>
+                    <th>B</th>
+                    <th>M</th>
+                    <th>P</th>
+                </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+                <!-- Oyuncular buraya eklenecek -->
+            </tbody>
+        </table>
+
+        <!-- Maç Sonucu Girme -->
+        <div class="control-group">
+            <div class="section-title">Maç Sonucu Gir</div>
+            <select id="player1Select"><option value="">1. Oyuncuyu Seç</option></select>
+            <div style="text-align: center; margin: 5px 0; color: #718093;">VS</div>
+            <select id="player2Select"><option value="">2. Oyuncuyu Seç</option></select>
+            
+            <div class="match-buttons" style="margin-top: 15px;">
+                <button class="btn btn-win" onclick="recordMatch(1)">1. Oyuncu Kazandı</button>
+                <button class="btn btn-draw" onclick="recordMatch(0)">Berabere</button>
+                <button class="btn btn-win" onclick="recordMatch(2)">2. Oyuncu Kazandı</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Oyuncu Veritabanı
+        let players = [];
+        
+        // Şampiyonluk ve Seri Değişkenleri
+        let currentChamp = "Boşta";
+        let currentStreak = 0; // Şampiyonun kemeri koruduğu maç sayısı
+
+        // Tarihi Rekor Değişkenleri
+        let recordChamp = "";
+        let recordStreak = 0;
+
+        // Sayfa yüklendiğinde arayüzü güncelle
+        updateUI();
+
+        function addPlayer() {
+            let nameInput = document.getElementById("newPlayerName");
+            let name = nameInput.value.trim();
+            
+            if (name === "") return alert("Lütfen bir isim girin!");
+            if (players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                return alert("Bu isimde bir oyuncu zaten var!");
+            }
+
+            players.push({ name: name, played: 0, win: 0, draw: 0, lose: 0, points: 0 });
+            nameInput.value = ""; 
+            updateUI();
+        }
+
+        function recordMatch(result) {
+            let p1Name = document.getElementById("player1Select").value;
+            let p2Name = document.getElementById("player2Select").value;
+
+            if (p1Name === "" || p2Name === "") return alert("Lütfen iki oyuncuyu da seçin!");
+            if (p1Name === p2Name) return alert("Bir oyuncu kendisiyle maç yapamaz!");
+
+            let p1 = players.find(p => p.name === p1Name);
+            let p2 = players.find(p => p.name === p2Name);
+
+            p1.played++;
+            p2.played++;
+
+            let winnerName = (result === 1) ? p1Name : (result === 2 ? p2Name : null);
+            let loserName = (result === 1) ? p2Name : (result === 2 ? p1Name : null);
+
+            // Puanlamayı Hesapla
+            if (result === 1) { 
+                p1.win++; p1.points += 3; p2.lose++; 
+            } else if (result === 2) { 
+                p2.win++; p2.points += 3; p1.lose++; 
+            } else { 
+                p1.draw++; p1.points += 1; p2.draw++; p2.points += 1; 
+            }
+
+            // Kemer ve Rekor Mantığı
+            if (currentChamp === "Boşta") {
+                if (winnerName) {
+                    currentChamp = winnerName;
+                    currentStreak = 0;
+                    alert("🎉 İlk şampiyonumuz belli oldu: " + winnerName + "!");
+                }
+            } else {
+                // Şampiyon maça çıktıysa
+                if (p1Name === currentChamp || p2Name === currentChamp) {
+                    if (loserName === currentChamp) {
+                        // Şampiyon yenildi! Kemer gider, serisi biter.
+                        checkAndSetRecord(currentChamp, currentStreak);
+                        currentChamp = winnerName;
+                        currentStreak = 0; // Yeni şampiyonun henüz koruduğu maç yok
+                        alert("🚨 KEMER EL DEĞİŞTİRDİ! Yeni Şampiyon: " + winnerName + " 🚨");
+                    } else {
+                        // Şampiyon maçı kazandı veya berabere kaldı (Kemeri korudu)
+                        currentStreak++;
+                        checkAndSetRecord(currentChamp, currentStreak);
+                    }
+                }
+            }
+
+            updateUI();
+        }
+
+        function checkAndSetRecord(champ, streak) {
+            if (streak > recordStreak && streak > 0) {
+                recordStreak = streak;
+                recordChamp = champ;
+            }
+        }
+
+        function updateUI() {
+            // Puan durumunu yüksek puana göre sırala
+            players.sort((a, b) => b.points - a.points || b.win - a.win);
+
+            let tbody = document.getElementById("leaderboardBody");
+            tbody.innerHTML = "";
+            
+            if (players.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="empty-message">Henüz kimse eklenmedi. Önce oyuncu ekleyin!</td></tr>`;
+            } else {
+                players.forEach((p, index) => {
+                    let rank = index + 1;
+                    let rowClass = rank === 1 ? "rank-1" : (rank === 2 ? "rank-2" : (rank === 3 ? "rank-3" : ""));
+                    
+                    let tr = `<tr class="${rowClass}">
+                        <td>${rank}</td>
+                        <td>${p.name} ${p.name === currentChamp ? '🏆' : ''}</td>
+                        <td>${p.played}</td>
+                        <td>${p.win}</td>
+                        <td>${p.draw}</td>
+                        <td>${p.lose}</td>
+                        <td style="font-weight:bold; color:#4cd137;">${p.points}</td>
+                    </tr>`;
+                    tbody.innerHTML += tr;
+                });
+            }
+
+            // Seçim Kutularını Güncelle
+            let p1Select = document.getElementById("player1Select");
+            let p2Select = document.getElementById("player2Select");
+            
+            p1Select.innerHTML = '<option value="">1. Oyuncuyu Seç</option>';
+            p2Select.innerHTML = '<option value="">2. Oyuncuyu Seç</option>';
+
+            players.forEach(p => {
+                p1Select.innerHTML += `<option value="${p.name}">${p.name}</option>`;
+                p2Select.innerHTML += `<option value="${p.name}">${p.name}</option>`;
+            });
+
+            // Şampiyon ve Rekor Metinlerini Güncelle
+            document.getElementById("champName").innerText = currentChamp;
+            
+            if (currentChamp !== "Boşta" && currentStreak > 0) {
+                document.getElementById("streakInfo").innerText = "🔥 Kemeri " + currentStreak + " maçtır koruyor";
+            } else if (currentChamp !== "Boşta" && currentStreak === 0) {
+                document.getElementById("streakInfo").innerText = "✨ Yeni Şampiyon";
+            } else {
+                document.getElementById("streakInfo").innerText = "";
+            }
+
+            if (recordStreak > 0) {
+                document.getElementById("recordText").innerText = recordChamp + " (" + recordStreak + " Maç)";
+            }
+        }
+    </script>
+</body>
+</html>
